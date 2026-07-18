@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BRIGHT X - SMM PANEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent !important; }
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            padding: 10px;
+            font-family: 'Orbitron', 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            max-width: 480px;
+            width: 100%;
+            margin: auto;
+            background: rgba(0,0,0,0.85);
+            border: 2px solid #cc0000;
+            border-radius: 24px;
+            padding: 24px 20px;
+            box-shadow: 0 0 60px rgba(204,0,0,0.15);
+        }
+        .logo { text-align: center; margin-bottom: 20px; }
+        .logo img { width: 100px; height: 100px; border: none; object-fit: contain; display: block; margin: 0 auto; }
+        .logo h1 { 
+            font-size: 28px; 
+            font-weight: 900; 
+            color: #cc0000; 
+            text-shadow: 0 0 40px rgba(204,0,0,0.4); 
+            margin-top: 8px; 
+            letter-spacing: 4px; 
+            font-family: 'Orbitron', sans-serif;
+        }
+        .logo h1 span { color: #fff; }
+
+        .total-orders {
+            position: fixed; top: 12px; right: 12px;
+            background: rgba(204,0,0,0.9); color: #fff;
+            padding: 8px 16px; border-radius: 20px; font-size: 11px; font-weight: 700;
+            z-index: 600; border: 1px solid #ff0000;
+            box-shadow: 0 0 30px rgba(204,0,0,0.5);
+            animation: pulse 2s infinite;
+            font-family: 'Orbitron', sans-serif;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .total-orders span { color: #ffcc00; font-size: 14px; }
+
+        .btn {
+            width: 100%; padding: 14px; border: none; border-radius: 12px;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.2s ease;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-primary { background: #cc0000; color: #fff; }
+        .btn-primary:hover { background: #ff0000; box-shadow: 0 0 40px rgba(204,0,0,0.4); }
+        .btn-secondary { background: transparent; color: #aaa; border: 1px solid #444; margin-top: 8px; }
+        .btn-secondary:hover { border-color: #cc0000; color: #fff; }
+        .btn-small { padding: 10px; font-size: 10px; }
+        .btn-success { background: #00aa00; color: #fff; }
+        .btn-danger { background: #cc0000; color: #fff; }
+        .btn-support { background: #1a73e8; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-support img { width: 22px; height: 22px; pointer-events: none; }
+
+        .hidden { display: none !important; }
+
+        .service-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+        .service-card {
+            background: #1a1a1a; border: 2px solid #cc0000; border-radius: 14px;
+            padding: 18px 10px; text-align: center; cursor: pointer;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent !important;
+            touch-action: manipulation !important;
+        }
+        .service-card:active { transform: scale(0.95) !important; background: #2a1a1a; }
+        .service-card img { width: 44px; height: 44px; border-radius: 8px; margin-bottom: 6px; display: block; margin-left: auto; margin-right: auto; pointer-events: none; }
+        .service-card .name { font-size: 11px; font-weight: 700; color: #cc0000; pointer-events: none; }
+        .service-card .price { font-size: 10px; color: #888; pointer-events: none; }
+
+        .modal {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.92); z-index:1000;
+            display: flex; justify-content:center; align-items:center; padding:16px;
+        }
+        .modal-box {
+            background: #111; border: 2px solid #cc0000; border-radius: 16px;
+            padding: 24px; max-width: 400px; width:100%; max-height:90vh; overflow-y:auto;
+        }
+        .modal-box h3 { color: #cc0000; font-size: 18px; margin-bottom: 14px; text-align: center; font-family: 'Orbitron', sans-serif; }
+
+        .qr-container { text-align: center; margin: 14px 0; }
+        .qr-container img { max-width: 260px; border: 2px solid #cc0000; border-radius: 12px; }
+
+        .amount-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 0; }
+        .amount-btn {
+            background: #1a1a1a; border: 1px solid #cc0000; border-radius: 8px;
+            padding: 12px; color: #fff; font-size: 14px; font-weight: 700;
+            cursor: pointer; transition: 0.2s;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .amount-btn:active { transform: scale(0.95) !important; background: #cc0000; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 10px; color: #aaa; margin-bottom: 4px; letter-spacing: 2px; font-weight: 700; pointer-events: none; }
+        .form-group input {
+            width: 100%; padding: 14px 16px; border: 1px solid #333; border-radius: 12px;
+            background: #111; color: #fff; font-size: 14px; font-family: 'Orbitron', sans-serif;
+            transition: 0.3s; outline: none; -webkit-appearance: none;
+        }
+        .form-group input:focus { border-color: #cc0000; box-shadow: 0 0 20px rgba(204,0,0,0.2); }
+
+        .menu-btn {
+            position: fixed; top: 12px; right: 70px;
+            background: #cc0000; border: none; color: #fff;
+            font-size: 22px; padding: 6px 16px; border-radius: 8px;
+            z-index: 500; cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            -webkit-tap-highlight-color: transparent !important;
+            touch-action: manipulation !important;
+        }
+        .menu-btn:active { transform: scale(0.95) !important; }
+        .menu-panel {
+            position: fixed; top:0; right:-280px; width:260px; height:100%;
+            background: #0a0a0a; border-left: 2px solid #cc0000;
+            z-index:2001; transition:0.3s; padding:20px; overflow-y:auto;
+        }
+        .menu-panel.open { right:0; }
+        .menu-overlay {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.6); z-index:2000; display:none;
+        }
+        .menu-overlay.show { display:block; }
+
+        .chart-container { background: #1a1a1a; border: 2px solid #cc0000; border-radius: 14px; padding: 14px; margin: 14px 0; }
+        .chart-container canvas { max-height: 160px; width: 100% !important; }
+
+        .admin-user-card {
+            background: #1a1a1a; border: 1px solid #333; border-radius: 10px;
+            padding: 10px; margin: 6px 0; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap;
+        }
+        .admin-user-card .info { font-size: 10px; color: #aaa; font-family: 'Orbitron', sans-serif; }
+        .admin-user-card .info strong { color: #cc0000; }
+        .admin-user-card .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #cc0000; border-radius: 4px; }
+
+        @media (max-width: 480px) { .container { padding: 16px; } .logo img { width: 80px; height: 80px; } .logo h1 { font-size: 22px; } }
+    </style>
+</head>
+<body>
+
+<div class="total-orders" id="totalOrders"> ORDERS: <span id="orderCount">2300</span> </div>
+
+<div class="container">
+    <div class="logo">
+        <img id="mainLogo" src="https://i.ibb.co/twWtsHvs/photo-AQADd-A9r-Gy-H-w-VZ.jpg" alt="BRIGHT X LOGO">
+        <h1>BRIGHT <span>X</span></h1>
+    </div>
+
+    <div id="dashboard">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-size:12px; color:#aaa; font-family:'Orbitron',sans-serif;">BALANCE: ₹<span id="userBalance" style="color:#cc0000; font-weight:900;">0</span></span>
+            <span style="font-size:10px; color:#666; font-family:'Orbitron',sans-serif;" id="userIP">IP: Loading...</span>
+        </div>
+
+        <div class="chart-container">
+            <div style="display:flex; justify-content:space-between; font-size:9px; color:#888; margin-bottom:6px; font-family:'Orbitron',sans-serif;">
+                <span>LIVE ORDER ANALYTICS</span>
+                <span id="liveIndicator" style="color:#00ff00;">● LIVE</span>
+            </div>
+            <canvas id="orderChart"></canvas>
+        </div>
+
+        <div class="service-grid">
+            <div class="service-card" onclick="openService('views')">
+                <img src="https://i.ibb.co/v6mYG2JX/photo-AQAD-h-Br-G04aa-VZ9.jpg">
+                <div class="name">INSTA VIEWS</div>
+                <div class="price">10000/₹5</div>
+            </div>
+            <div class="service-card" onclick="openService('comments')">
+                <img src="https://i.ibb.co/v6mYG2JX/photo-AQAD-h-Br-G04aa-VZ9.jpg">
+                <div class="name">INSTA COMMENTS</div>
+                <div class="price">1000/₹59</div>
+            </div>
+            <div class="service-card" onclick="openService('likes')">
+                <img src="https://i.ibb.co/v6mYG2JX/photo-AQAD-h-Br-G04aa-VZ9.jpg">
+                <div class="name">INSTA LIKES</div>
+                <div class="price">1000/₹43</div>
+            </div>
+            <div class="service-card" onclick="openService('telegram')">
+                <img src="https://i.ibb.co/5WS6sjgS/photo-AQADQx-Br-Gx-m-GFZy.jpg">
+                <div class="name">TELEGRAM MEMBERS</div>
+                <div class="price">1000/₹43</div>
+            </div>
+        </div>
+
+        <div style="margin-top:14px; background:#111; border-radius:12px; padding:12px; border:1px solid #222;">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:#666; font-family:'Orbitron',sans-serif;">
+                <span>RECENT ORDERS</span>
+                <span onclick="viewAllOrders()" style="color:#cc0000; cursor:pointer;">VIEW ALL</span>
+            </div>
+            <div id="recentOrders" style="font-size:10px; color:#888; margin-top:6px; font-family:'Orbitron',sans-serif;">No orders.</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="openAdminPanel()" style="margin-top:14px;">OWNER PANEL</button>
+    </div>
+</div>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<div class="menu-panel" id="menuPanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <span style="color:#cc0000; font-weight:900; font-family:'Orbitron',sans-serif; font-size:14px;">MENU</span>
+        <button onclick="closeMenu()" style="background:none; border:none; color:#666; font-size:22px; cursor:pointer; font-family:'Orbitron',sans-serif;">X</button>
+    </div>
+    <button class="btn btn-secondary btn-small" onclick="closeMenu(); openAddFunds();">ADD FUNDS</button>
+    <button class="btn btn-secondary btn-small" onclick="closeMenu(); viewAllOrders();">ORDER HISTORY</button>
+    <button class="btn btn-support btn-small" onclick="closeMenu(); window.open('https://t.me/iflexbloody', '_blank');">
+        <img src="https://i.ibb.co/5WS6sjgS/photo-AQADQx-Br-Gx-m-GFZy.jpg"> SUPPORT
+    </button>
+</div>
+
+<div id="addFundsModal" class="modal hidden">
+    <div class="modal-box">
+        <h3>ADD FUNDS</h3>
+        <div style="margin:8px 0; text-align:center; font-size:11px; color:#888; font-family:'Orbitron',sans-serif;">Enter amount & scan QR to pay</div>
+        <div class="amount-grid">
+            <button class="amount-btn" onclick="setAddAmount(40)">40</button>
+            <button class="amount-btn" onclick="setAddAmount(50)">50</button>
+            <button class="amount-btn" onclick="setAddAmount(100)">100</button>
+            <button class="amount-btn" onclick="setAddAmount(200)">200</button>
+            <button class="amount-btn" onclick="setAddAmount(300)">300</button>
+            <button class="amount-btn" onclick="setAddAmount(400)">400</button>
+            <button class="amount-btn" onclick="setAddAmount(500)">500</button>
+            <button class="amount-btn" onclick="setAddAmount(600)">600</button>
+            <button class="amount-btn" onclick="setAddAmount(700)">700</button>
+        </div>
+        <div class="form-group">
+            <label>CUSTOM AMOUNT</label>
+            <input type="number" id="customAddAmount" placeholder="Enter amount" oninput="updateQR()">
+        </div>
+        <div class="qr-container"><img id="qrImage" src="" alt="QR Code"></div>
+        <div class="form-group">
+            <label>TRANSACTION ID / UTR</label>
+            <input type="text" id="utrInput" placeholder="e.g., UTR123456789">
+        </div>
+        <button class="btn btn-primary" onclick="submitUTR()">SUBMIT UTR</button>
+        <button class="btn btn-secondary" onclick="closeAddFunds()">CLOSE</button>
+    </div>
+</div>
+
+<div id="serviceModal" class="modal hidden">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 id="serviceTitle" style="font-family:'Orbitron',sans-serif;">SERVICE</h3>
+            <button onclick="closeServiceModal()" style="background:none; border:none; color:#666; font-size:22px; cursor:pointer; font-family:'Orbitron',sans-serif;">X</button>
+        </div>
+        <div class="form-group">
+            <label>LINK</label>
+            <input type="text" id="serviceLink" placeholder="https://instagram.com/...">
+        </div>
+        <div class="form-group">
+            <label>QUANTITY</label>
+            <input type="number" id="serviceQty" placeholder="1000" oninput="calcPrice()">
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin:10px 0; font-family:'Orbitron',sans-serif;">
+            <span>TOTAL:</span>
+            <span id="serviceTotal" style="color:#cc0000; font-weight:900;">0</span>
+        </div>
+        <button class="btn btn-primary" onclick="placeOrder()">PLACE ORDER</button>
+        <button class="btn btn-secondary" onclick="closeServiceModal()">CLOSE</button>
+    </div>
+</div>
+
+<button class="menu-btn" id="menuBtn" onclick="toggleMenu()">☰</button>
+
+<script>
+// ============================================================
+// DATABASE
+// ============================================================
+const DB_KEY = 'brightx_db';
+
+function getDB() {
+    try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return { users: [], orders: [], pendingFunds: [], bannedIPs: [], settings: { upi: '8294808434@yesfam', theme: 'dark' } };
+}
+
+function saveDB(db) {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+let currentService = null;
+let currentAddAmount = 40;
+let orderChartInstance = null;
+let liveChartInterval = null;
+let totalOrders = 2300;
+let userIP = 'Loading...';
+
+// ============================================================
+// TELEGRAM BOT (JavaScript)
+// ============================================================
+const BOT_TOKEN = '8486181737:AAF3OMlysI4vv0aE6-gJ4QtexPJC-4ksXp0';
+const OWNER_ID = '8471373583';
+
+async function sendToBot(message) {
+    try {
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: OWNER_ID,
+                text: message,
+                parse_mode: 'HTML'
+            })
+        });
+    } catch(e) {}
+}
+
+// ============================================================
+// GET USER IP
+// ============================================================
+async function getUserInfo() {
+    try {
+        const ipRes = await fetch('https://api.ipify.org?format=json');
+        const ipData = await ipRes.json();
+        userIP = ipData.ip;
+        document.getElementById('userIP').textContent = 'IP: ' + userIP;
+        
+        // Check if banned
+        const db = getDB();
+        if (db.bannedIPs && db.bannedIPs.includes(userIP)) {
+            document.body.innerHTML = `
+                <div style="display:flex; justify-content:center; align-items:center; height:100vh; background:#0a0a0a; color:#cc0000; font-family:'Orbitron',sans-serif; flex-direction:column; gap:20px; padding:20px; text-align:center;">
+                    <h1 style="font-size:48px;">🚫</h1>
+                    <h2 style="font-size:24px;">YOU ARE BANNED</h2>
+                    <p style="color:#888; font-size:14px;">Your IP has been permanently banned from this panel.</p>
+                    <p style="color:#666; font-size:12px;">IP: ${userIP}</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Save user
+        let user = db.users.find(u => u.ip === userIP);
+        if (!user) {
+            user = { ip: userIP, wallet: 0, orders: 0, firstSeen: new Date().toISOString(), lastSeen: new Date().toISOString() };
+            db.users.push(user);
+            saveDB(db);
+        } else {
+            user.lastSeen = new Date().toISOString();
+            saveDB(db);
+        }
+        document.getElementById('userBalance').textContent = user.wallet || 0;
+    } catch(e) {
+        document.getElementById('userIP').textContent = 'IP: Unknown';
+    }
+}
+
+// ============================================================
+// TOTAL ORDERS - AUTO INCREMENT
+// ============================================================
+function updateTotalOrders() {
+    const increment = Math.floor(Math.random() * 11) + 20;
+    totalOrders += increment;
+    document.getElementById('orderCount').textContent = totalOrders;
+    updateChart();
+}
+setInterval(updateTotalOrders, 300000);
+
+// ============================================================
+// CHART
+// ============================================================
+function initChart() {
+    const ctx = document.getElementById('orderChart').getContext('2d');
+    if (orderChartInstance) orderChartInstance.destroy();
+    orderChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Orders',
+                data: generateChartData(),
+                borderColor: '#cc0000',
+                backgroundColor: 'rgba(204,0,0,0.15)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#cc0000',
+                pointBorderColor: '#fff',
+                pointRadius: 4,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888', font: { size: 8, family: 'Orbitron' } } },
+                x: { grid: { display: false }, ticks: { color: '#888', font: { size: 8, family: 'Orbitron' } } }
+            },
+            animation: { duration: 500, easing: 'easeOutQuad' }
+        }
+    });
+    if (liveChartInterval) clearInterval(liveChartInterval);
+    liveChartInterval = setInterval(() => {
+        updateChart();
+        document.getElementById('liveIndicator').style.color = Math.random() > 0.5 ? '#00ff00' : '#ffcc00';
+    }, Math.floor(Math.random() * 1000) + 2000);
+}
+
+function generateChartData() {
+    const data = [];
+    for (let i = 0; i < 7; i++) {
+        data.push(Math.floor(Math.random() * 80) + 20 + (i * 2) + Math.floor(Math.random() * 10));
+    }
+    return data;
+}
+
+function updateChart() {
+    if (orderChartInstance) {
+        orderChartInstance.data.datasets[0].data = generateChartData();
+        orderChartInstance.update();
+    }
+}
+
+// ============================================================
+// SERVICES
+// ============================================================
+const serviceConfig = {
+    views: { name: 'INSTA VIEWS', base: 10000, price: 5, min: 2000, max: 20000 },
+    comments: { name: 'INSTA COMMENTS', base: 1000, price: 59, min: 20, max: 1000 },
+    likes: { name: 'INSTA LIKES', base: 1000, price: 43, min: 100, max: 4000 },
+    telegram: { name: 'TELEGRAM MEMBERS', base: 1000, price: 43, min: 100, max: 10000 }
+};
+
+function openService(type) {
+    currentService = type;
+    const cfg = serviceConfig[type];
+    document.getElementById('serviceTitle').textContent = cfg.name;
+    document.getElementById('serviceLink').value = '';
+    document.getElementById('serviceQty').value = cfg.min;
+    document.getElementById('serviceTotal').textContent = '0';
+    document.getElementById('serviceModal').classList.remove('hidden');
+    calcPrice();
+}
+
+function closeServiceModal() { document.getElementById('serviceModal').classList.add('hidden'); }
+
+function calcPrice() {
+    const cfg = serviceConfig[currentService];
+    const qty = parseInt(document.getElementById('serviceQty').value) || 0;
+    if (qty < cfg.min) { document.getElementById('serviceTotal').textContent = 'MIN ' + cfg.min; return; }
+    if (qty > cfg.max) { document.getElementById('serviceTotal').textContent = 'MAX ' + cfg.max; return; }
+    const total = (qty / cfg.base) * cfg.price;
+    document.getElementById('serviceTotal').textContent = total.toFixed(2);
+}
+
+function placeOrder() {
+    const link = document.getElementById('serviceLink').value.trim();
+    const qty = parseInt(document.getElementById('serviceQty').value) || 0;
+    if (!link) { alert('Enter link'); return; }
+    const cfg = serviceConfig[currentService];
+    if (qty < cfg.min || qty > cfg.max) { alert('Range: ' + cfg.min + '-' + cfg.max); return; }
+    const total = (qty / cfg.base) * cfg.price;
+    
+    const db = getDB();
+    const user = db.users.find(u => u.ip === userIP);
+    if (!user) { alert('User not found'); return; }
+    if (user.wallet < total) { alert('Insufficient balance!'); return; }
+    user.wallet -= total;
+    user.orders += 1;
+    
+    if (!db.orders) db.orders = [];
+    const order = {
+        id: 'ORD_' + Date.now() + '_' + Math.random().toString(36).substr(2,4),
+        userIP: userIP,
+        service: cfg.name,
+        link: link,
+        qty: qty,
+        total: total,
+        status: 'pending',
+        created: new Date().toISOString()
+    };
+    db.orders.push(order);
+    saveDB(db);
+    totalOrders += 1;
+    document.getElementById('orderCount').textContent = totalOrders;
+    document.getElementById('userBalance').textContent = user.wallet;
+    
+    // Send to Telegram Bot
+    const botMsg = `🆕 NEW ORDER\n━━━━━━━━━━━━━━━━━━\nService: ${cfg.name}\nQuantity: ${qty}\nTotal: ₹${total.toFixed(2)}\nLink: ${link}\nIP: ${userIP}\n━━━━━━━━━━━━━━━━━━`;
+    sendToBot(botMsg);
+    
+    alert('Order placed!');
+    closeServiceModal();
+    loadRecentOrders();
+    updateChart();
+}
+
+// ============================================================
+// ORDERS
+// ============================================================
+function loadRecentOrders() {
+    const db = getDB();
+    const orders = (db.orders || []).filter(o => o.userIP === userIP);
+    const container = document.getElementById('recentOrders');
+    if (!orders.length) { container.innerHTML = 'No orders.'; return; }
+    container.innerHTML = orders.slice(-3).reverse().map(o =>
+        `<div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #222; font-size:9px; font-family:'Orbitron',sans-serif;">
+            <span>${o.service}</span>
+            <span>${o.qty}</span>
+            <span style="color:#cc0000;">₹${o.total.toFixed(2)}</span>
+            <span style="color:${o.status==='completed'?'#0a0':'#aa0'};">${o.status}</span>
+        </div>`
+    ).join('');
+}
+
+function viewAllOrders() {
+    const db = getDB();
+    const orders = (db.orders || []).filter(o => o.userIP === userIP);
+    if (!orders.length) { alert('No orders'); return; }
+    let msg = 'ORDERS\n' + '='.repeat(20) + '\n';
+    orders.forEach(o => {
+        msg += o.service + '\nQ:' + o.qty + ' ₹' + o.total.toFixed(2) + ' ' + o.status + '\n' + o.link + '\n---\n';
+    });
+    alert(msg);
+}
+
+// ============================================================
+// ADD FUNDS
+// ============================================================
+function openAddFunds() {
+    document.getElementById('addFundsModal').classList.remove('hidden');
+    currentAddAmount = 40;
+    updateQR();
+}
+
+function setAddAmount(amt) {
+    currentAddAmount = amt;
+    document.getElementById('customAddAmount').value = amt;
+    updateQR();
+}
+
+function updateQR() {
+    const custom = parseInt(document.getElementById('customAddAmount').value);
+    const amt = custom > 0 ? custom : currentAddAmount;
+    const upi = '8294808434@yesfam';
+    const upiUrl = 'upi://pay?pa=' + encodeURIComponent(upi) + '&am=' + encodeURIComponent(amt) + '&cu=INR';
+    document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(upiUrl);
+}
+
+function closeAddFunds() {
+    document.getElementById('addFundsModal').classList.add('hidden');
+    document.getElementById('utrInput').value = '';
+}
+
+function submitUTR() {
+    const utr = document.getElementById('utrInput').value.trim();
+    if (!utr) { alert('Enter Transaction ID / UTR'); return; }
+    const custom = parseInt(document.getElementById('customAddAmount').value);
+    const amt = custom > 0 ? custom : currentAddAmount;
+    const db = getDB();
+    if (!db.pendingFunds) db.pendingFunds = [];
+    db.pendingFunds.push({
+        id: 'PF_' + Date.now() + '_' + Math.random().toString(36).substr(2,3),
+        userIP: userIP,
+        amount: amt,
+        utr: utr,
+        created: new Date().toISOString()
+    });
+    saveDB(db);
+    
+    // Send to Telegram Bot
+    sendToBot(`💳 NEW FUND REQUEST\n━━━━━━━━━━━━━━━━━━\nIP: ${userIP}\nAmount: ₹${amt}\nUTR: ${utr}\n━━━━━━━━━━━━━━━━━━`);
+    
+    alert('UTR submitted! Wait for admin approval.');
+    closeAddFunds();
+}
+
+// ============================================================
+// OWNER PANEL
+// ============================================================
+function openAdminPanel() {
+    const key = prompt('ENTER ADMIN KEY:');
+    if (key !== 'BRIGHT-X-OWNER-BABY') {
+        alert('Invalid key!');
+        return;
+    }
+    
+    const db = getDB();
+    const users = db.users || [];
+    const orders = db.orders || [];
+    const pending = db.pendingFunds || [];
+    const banned = db.bannedIPs || [];
+    
+    const completed = orders.filter(o => o.status === 'completed').length;
+    const pendingOrders = orders.filter(o => o.status === 'pending').length;
+
+    let html = `
+    <div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; overflow-y:auto; padding:16px;">
+        <div style="max-width:850px; margin:auto; background:#111; border:2px solid #cc0000; border-radius:16px; padding:20px;">
+            <h2 style="color:#cc0000; font-size:18px; font-family:'Orbitron',sans-serif;">OWNER PANEL</h2>
+            <button onclick="this.parentElement.parentElement.parentElement.remove()" style="float:right; background:#cc0000; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-size:10px; font-family:'Orbitron',sans-serif;">CLOSE</button>
+            <hr style="border-color:#333; margin:10px 0;">
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:10px 0;">
+                <div style="background:#1a1a1a; padding:12px; border-radius:10px; text-align:center; border:1px solid #cc0000;">
+                    <div style="font-size:10px; color:#888; font-family:'Orbitron',sans-serif;">TOTAL USERS</div>
+                    <div style="font-size:20px; color:#cc0000; font-weight:900;">${users.length}</div>
+                </div>
+                <div style="background:#1a1a1a; padding:12px; border-radius:10px; text-align:center; border:1px solid #00aa00;">
+                    <div style="font-size:10px; color:#888; font-family:'Orbitron',sans-serif;">COMPLETED</div>
+                    <div style="font-size:20px; color:#00aa00; font-weight:900;">${completed}</div>
+                </div>
+                <div style="background:#1a1a1a; padding:12px; border-radius:10px; text-align:center; border:1px solid #ffaa00;">
+                    <div style="font-size:10px; color:#888; font-family:'Orbitron',sans-serif;">PENDING</div>
+                    <div style="font-size:20px; color:#ffaa00; font-weight:900;">${pendingOrders}</div>
+                </div>
+            </div>
+
+            <button onclick="downloadData()" style="background:#00aa00; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:10px; font-family:'Orbitron',sans-serif; margin:6px 0;">📥 DOWNLOAD DATA</button>
+
+            <h4 style="color:#cc0000; font-size:12px; font-family:'Orbitron',sans-serif; margin:10px 0 4px;">USERS (${users.length})</h4>
+            <div style="max-height:200px; overflow-y:auto; background:#0a0a0a; border-radius:10px; padding:8px;">
+                ${users.map(u => `
+                    <div class="admin-user-card">
+                        <div class="info">
+                            <strong>${u.ip}</strong><br>
+                            Wallet: ₹${u.wallet || 0} | Orders: ${u.orders || 0}
+                        </div>
+                        <div class="actions">
+                            <button onclick="adminAddFunds('${u.ip}')" style="background:#00aa00; color:#fff; border:none; padding:4px 10px; border-radius:4px; font-size:8px; font-family:'Orbitron',sans-serif;">ADD ₹</button>
+                            <button onclick="adminBanUser('${u.ip}')" style="background:#cc0000; color:#fff; border:none; padding:4px 10px; border-radius:4px; font-size:8px; font-family:'Orbitron',sans-serif;">${banned.includes(u.ip) ? 'UNBAN' : 'BAN'}</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+
+            <h4 style="color:#cc0000; font-size:12px; font-family:'Orbitron',sans-serif; margin:10px 0 4px;">ORDERS (${orders.length})</h4>
+            <div style="max-height:200px; overflow-y:auto; background:#0a0a0a; border-radius:10px; padding:8px;">
+                ${orders.length === 0 ? '<p style="color:#666; font-size:10px; font-family:'Orbitron',sans-serif;">None</p>' : orders.map(o => `
+                    <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #222; font-size:8px; flex-wrap:wrap;">
+                        <span style="font-family:'Orbitron',sans-serif;">${o.userIP}</span>
+                        <span style="font-family:'Orbitron',sans-serif;">${o.service}</span>
+                        <span style="font-family:'Orbitron',sans-serif;">${o.qty}</span>
+                        <span style="color:#cc0000; font-family:'Orbitron',sans-serif;">₹${o.total}</span>
+                        <span style="color:${o.status==='completed'?'#0a0':'#aa0'}; font-family:'Orbitron',sans-serif;">${o.status}</span>
+                        <button onclick="completeOrder('${o.id}')" style="background:#0a0; color:#fff; border:none; padding:2px 8px; border-radius:4px; font-size:7px; font-family:'Orbitron',sans-serif;">DONE</button>
+                    </div>
+                `).join('')}
+            </div>
+
+            <h4 style="color:#cc0000; font-size:12px; font-family:'Orbitron',sans-serif; margin:10px 0 4px;">PENDING FUNDS (${pending.length})</h4>
+            <div style="max-height:150px; overflow-y:auto; background:#0a0a0a; border-radius:10px; padding:8px;">
+                ${pending.length === 0 ? '<p style="color:#666; font-size:10px; font-family:'Orbitron',sans-serif;">None</p>' : pending.map(p => `
+                    <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #222; font-size:9px; flex-wrap:wrap;">
+                        <span style="font-family:'Orbitron',sans-serif;">${p.userIP}</span>
+                        <span style="color:#cc0000; font-family:'Orbitron',sans-serif;">₹${p.amount}</span>
+                        <span style="font-size:7px; font-family:'Orbitron',sans-serif;">${p.utr}</span>
+                        <button onclick="approveFunds('${p.id}')" style="background:#00aa00; color:#fff; border:none; padding:2px 10px; border-radius:4px; font-size:8px; font-family:'Orbitron',sans-serif;">APPROVE</button>
+                        <button onclick="rejectFunds('${p.id}')" style="background:#cc0000; color:#fff; border:none; padding:2px 10px; border-radius:4px; font-size:8px; font-family:'Orbitron',sans-serif;">REJECT</button>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div style="margin:10px 0;">
+                <input type="text" id="adminTheme" value="${db.settings.theme || 'dark'}" placeholder="THEME (dark/light)" style="width:100%; padding:8px; background:#222; border:1px solid #444; border-radius:6px; color:#fff; font-size:10px; font-family:'Orbitron',sans-serif;">
+                <button onclick="updateTheme()" class="btn btn-primary" style="width:auto; padding:8px 16px; font-size:9px; margin-top:6px;">UPDATE THEME</button>
+            </div>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', html);
+}
+
+// ============================================================
+// ADMIN FUNCTIONS
+// ============================================================
+function adminAddFunds(ip) {
+    const amt = prompt('Enter amount to add:');
+    if (!amt || isNaN(amt) || parseFloat(amt) <= 0) { alert('Invalid amount'); return; }
+    const db = getDB();
+    const user = db.users.find(u => u.ip === ip);
+    if (!user) { alert('User not found'); return; }
+    user.wallet = (user.wallet || 0) + parseFloat(amt);
+    saveDB(db);
+    alert(`₹${amt} added to ${ip}`);
+    openAdminPanel();
+}
+
+function adminBanUser(ip) {
+    const db = getDB();
+    if (!db.bannedIPs) db.bannedIPs = [];
+    const index = db.bannedIPs.indexOf(ip);
+    if (index === -1) {
+        db.bannedIPs.push(ip);
+        alert(`User ${ip} banned permanently!`);
+    } else {
+        db.bannedIPs.splice(index, 1);
+        alert(`User ${ip} unbanned!`);
+    }
+    saveDB(db);
+    openAdminPanel();
+}
+
+function downloadData() {
+    const db = getDB();
+    const data = { ...db, totalOrders };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const link = document.createElement('a');
+    link.download = 'brightx_data_' + Date.now() + '.json';
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    alert('Data downloaded!');
+}
+
+function completeOrder(id) {
+    const db = getDB();
+    const order = db.orders.find(o => o.id === id);
+    if (order) { 
+        order.status = 'completed'; 
+        saveDB(db);
+        // Send to Telegram
+        sendToBot(`✅ ORDER COMPLETED\n━━━━━━━━━━━━━━━━━━\nService: ${order.service}\nIP: ${order.userIP}\n━━━━━━━━━━━━━━━━━━`);
+        openAdminPanel(); 
+    }
+}
+
+function approveFunds(id) {
+    const db = getDB();
+    const pending = db.pendingFunds || [];
+    const idx = pending.findIndex(p => p.id === id);
+    if (idx === -1) return;
+    const p = pending[idx];
+    const user = db.users.find(u => u.ip === p.userIP);
+    if (user) { user.wallet = (user.wallet || 0) + p.amount; }
+    pending.splice(idx, 1);
+    db.pendingFunds = pending;
+    saveDB(db);
+    sendToBot(`✅ FUNDS APPROVED\n━━━━━━━━━━━━━━━━━━\nIP: ${p.userIP}\nAmount: ₹${p.amount}\nUTR: ${p.utr}\n━━━━━━━━━━━━━━━━━━`);
+    alert('Funds approved!');
+    openAdminPanel();
+}
+
+function rejectFunds(id) {
+    const db = getDB();
+    const pending = db.pendingFunds || [];
+    const idx = pending.findIndex(p => p.id === id);
+    if (idx !== -1) { pending.splice(idx, 1); db.pendingFunds = pending; saveDB(db); }
+    alert('Funds rejected');
+    openAdminPanel();
+}
+
+function updateTheme() {
+    const db = getDB();
+    db.settings.theme = document.getElementById('adminTheme').value;
+    saveDB(db);
+    alert('Theme updated');
+    openAdminPanel();
+}
+
+// ============================================================
+// MENU
+// ============================================================
+function toggleMenu() {
+    const panel = document.getElementById('menuPanel');
+    const overlay = document.getElementById('menuOverlay');
+    if (panel.classList.contains('open')) {
+        panel.classList.remove('open');
+        overlay.classList.remove('show');
+    } else {
+        panel.classList.add('open');
+        overlay.classList.add('show');
+    }
+}
+function closeMenu() {
+    document.getElementById('menuPanel').classList.remove('open');
+    document.getElementById('menuOverlay').classList.remove('show');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    getUserInfo();
+    document.getElementById('orderCount').textContent = totalOrders;
+    loadRecentOrders();
+    initChart();
+});
+</script>
+</body>
+</html>
